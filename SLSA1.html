@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Schnelllesetest – Intro + Test</title>
+  <style>
+    body {
+      background: #0b1220;
+      color: #fff;
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      text-align: center;
+      -webkit-user-select: none; user-select: none;
+    }
+    #countdown { font-size: 8rem; font-weight: bold; display: none; }
+    #sentence  { font-size: 2.2rem; font-weight: 700; margin: 40px; min-height: 120px; }
+    .choices   { display: flex; gap: 80px; margin-bottom: 180px; }
+    button     { background: none; border: none; cursor: pointer; font-size: 5rem; transition: transform 0.1s ease; }
+    button:active { transform: scale(0.9); }
+
+    /* Timer + Stop nur in Testphase sichtbar */
+    #timerDisplay {
+      position: absolute;
+      bottom: 200px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #00ff88;
+      display: none;
+    }
+    #stopBtn {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: red;
+      border: 3px solid #880000;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255,0,0,0.7);
+      transition: transform 0.2s ease;
+      display: none;
+    }
+    #stopBtn:hover { transform: translateX(-50%) scale(1.1); }
+
+    /* Start-Button nach der Kennenlernübung */
+    #startTestBtn{
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 14px 22px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.2);
+      color: #0b1220;
+      background: #00ff88;
+      box-shadow: 0 8px 24px rgba(0,255,136,0.25);
+      cursor: pointer;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Intro hat keinen Countdown sichtbar -->
+  <div id="countdown">5</div>
+  <div id="sentence"></div>
+
+  <!-- Nur Smileys, in beiden Phasen gleich -->
+  <div class="choices">
+    <button id="btnTrue" aria-label="Stimmt">😀</button>
+    <button id="btnFalse" aria-label="Stimmt nicht">☹️</button>
+  </div>
+
+  <!-- Intro-Ende: Start-Button anzeigen -->
+  <button id="startTestBtn">Test beginnen</button>
+
+  <!-- Test-Timer + Stop-Knopf (nur in Testphase sichtbar) -->
+  <div id="timerDisplay">03:00</div>
+  <button id="stopBtn">STOP</button>
+
+  <script>
+    // ===== Kennenlernübung (6 Sätze, ohne Punkte/Zeit) =====
+    const INTRO_ITEMS = [
+      {t:"Tee kann man trinken.", a:true},
+      {t:"In der Wüste regnet es oft.", a:false},
+      {t:"Erdbeeren sind ganz blau.", a:false},
+      {t:"Eine Woche hat sieben Tage.", a:true},
+      {t:"Bei starkem Wind fällt leicht etwas um.", a:true},
+      {t:"Kirschen können sprechen.", a:false},
+    ];
+
+    // ===== Haupttest (Form A1 – vollständige Liste) =====
+    const TEST_ITEMS = [
+      {t:"Eisen ist hart.", a:true}, {t:"Hamster können lesen.", a:false}, {t:"Bananen sind blau.", a:false},
+      {t:"Hunde können bellen.", a:true}, {t:"Der Bäcker macht Brot.", a:true}, {t:"Kurven sind gerade.", a:false},
+      {t:"Hasen können hoppeln.", a:true}, {t:"Kreise haben Ecken.", a:false}, {t:"Die Nadel ist spitz.", a:true},
+      {t:"Schnee kann schmelzen.", a:true}, {t:"Ameisen sind große Tiere.", a:false}, {t:"Bienen summen beim Fliegen.", a:true},
+      {t:"Hasen fressen gerne Karotten.", a:true}, {t:"Äpfel wachsen auf Türen.", a:false}, {t:"Ein Pferd hat acht Beine.", a:false},
+      {t:"Sessel sind zum Sitzen da.", a:true}, {t:"Es gibt nur gelbe Autos.", a:false}, {t:"Ein Elefant hat einen Rüssel.", a:true},
+      {t:"Reiche Leute haben viel Geld.", a:true}, {t:"Die Katze ist eine Pflanze.", a:false}, {t:"Auf Pferden kann man reiten.", a:true},
+      {t:"Blumen brauchen Benzin zum Wachsen.", a:false}, {t:"Mit den Augen kann man hören.", a:false}, {t:"Die Mittagspause ist am Abend.", a:false},
+      {t:"Wenn wir nichts essen, verhungern wir.", a:true}, {t:"Im Spiegel kann man sich sehen.", a:true}, {t:"Mit Brillen kann man besser riechen.", a:false},
+      {t:"An den Händen haben wir Finger.", a:true}, {t:"Man heizt, damit es wärmer wird.", a:true}, {t:"Mit den Zähnen kann man beißen.", a:true},
+      {t:"Fußbälle sind mit Erdbeereis gefüllt.", a:false}, {t:"Ein Auto hat Mineralwasser im Tank.", a:false}, {t:"Eichhörnchen klettern besser als Wildschweine.", a:true},
+      {t:"In das Sparschwein wird Geld gesteckt.", a:true}, {t:"Ein Zug ist länger als ein Auto.", a:true}, {t:"Mit der Fernbedienung kann man telefonieren.", a:false},
+      {t:"Ein Zebra hat schwarze und weiße Streifen.", a:true}, {t:"Im Kühlschrank wird das Wasser heiß.", a:false}, {t:"Zum Tennisspielen braucht man einen Schläger.", a:true},
+      {t:"Aus der Wasserleitung kommt Himbeersaft.", a:false}, {t:"Im Telefonbuch stehen die Autonummern.", a:false}, {t:"Wenn ein Haus brennt, kommt die Feuerwehr.", a:true},
+      {t:"Alle Großeltern spielen im Kindergarten.", a:false}, {t:"Heidelbeermarmelade macht man aus Kartoffelteig.", a:false}, {t:"In der Apotheke bekommt man Medikamente.", a:true},
+      {t:"Eine Waage zeigt an, wie lang etwas ist.", a:false}, {t:"Der Berggipfel ist höher als das Tal.", a:true}, {t:"Ein Sturm ist stärker als ein leichter Wind.", a:true},
+      {t:"In den Sommerferien gehen wir in die Schule.", a:false}, {t:"Wenn man müde ist, kann man schnell einschlafen.", a:true}, {t:"Mit einer Haarbürste kann man sich frisieren.", a:true},
+      {t:"Manche Kinder fürchten sich in der Geisterbahn.", a:true}, {t:"Die Nudelsuppe essen wir aus der Blumenvase.", a:false}, {t:"Zum Muttertag bekommt nur der Vater ein Geschenk.", a:false},
+      {t:"Bei einem Banküberfall wird die Polizei gerufen.", a:true}, {t:"Die Geburtstagstorte zerteile ich mit dem Hammer.", a:false}, {t:"Ein Motorradfahrer muss einen Sturzhelm aufsetzen.", a:true},
+      {t:"Die Gutenachtgeschichte wird vor dem Schlafen erzählt.", a:true}, {t:"Mit dem Rasenmäher werden die Haare geschnitten.", a:false}, {t:"Nachthemden werden mit dem Staubsauger gebügelt.", a:false},
+      {t:"Ein Tischtennisball ist kleiner als ein Fußball.", a:true}, {t:"Wenn man Papier ins Feuer wirft, dann brennt es.", a:true}, {t:"Im Wörterbuch steht, wie viel zwei plus drei ist.", a:false},
+      {t:"Auf einer Landkarte findet man das Fernsehprogramm.", a:false}, {t:"Der Schulanfänger kann besser lesen als der Lehrer.", a:false}, {t:"Wenn eine Glühbirne kaputt ist, leuchtet sie nicht mehr.", a:true},
+      {t:"Mit dem Lineal kann ich messen, wie schwer etwas ist.", a:false}, {t:"Im Backrohr ist es kälter als im Kühlschrank.", a:false}, {t:"Mit Turnschuhen kann man besser laufen als mit Gummistiefeln.", a:true},
+      {t:"Wenn die Verkehrsampel rot zeigt, muss man stehen bleiben.", a:true}
+    ];
+
+    // ===== Elemente =====
+    const sentenceEl = document.getElementById('sentence');
+    const btnTrue = document.getElementById('btnTrue');
+    const btnFalse = document.getElementById('btnFalse');
+    const countdownEl = document.getElementById('countdown');
+    const stopBtn = document.getElementById('stopBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const startTestBtn = document.getElementById('startTestBtn');
+
+    // ===== State =====
+    const MODE_INTRO = 'intro';
+    const MODE_TEST  = 'test';
+    let mode = MODE_INTRO;
+
+    let idx = 0, correct = 0, wrong = 0, attempted = 0;
+    let running = false, locked = false, startedCountdown = false;
+    const totalTime = 180; // Sekunden
+    let timer = null, cdInt = null, timeLeft = totalTime;
+
+    // ===== Rendering =====
+    function currentItems(){ return mode === MODE_INTRO ? INTRO_ITEMS : TEST_ITEMS; }
+
+    function showSentence(){
+      const items = currentItems();
+      if (idx >= items.length){
+        if (mode === MODE_INTRO){
+          // Intro beendet → Start-Button einblenden
+          sentenceEl.textContent = 'Gleich geht es los!';
+          startTestBtn.style.display = 'inline-block';
+          btnTrue.style.display = 'none';
+          btnFalse.style.display = 'none';
+          return;
+        } else {
+          return finish(`Fertig! Bearbeitet: ${attempted}, Richtig: ${correct}, Falsch: ${wrong}`);
+        }
+      }
+      locked = false;
+      sentenceEl.textContent = items[idx].t;
+    }
+
+    function answer(val){
+      if (locked) return;
+      if (mode === MODE_TEST && !running) return; // im Test nur bei Laufzeit
+      locked = true;
+
+      if (mode === MODE_TEST){
+        const item = TEST_ITEMS[idx];
+        const ok = (val === item.a);
+        attempted++;
+        if (ok) correct++; else wrong++;
+      }
+      idx++;
+      setTimeout(showSentence, 100);
+    }
+
+    btnTrue.addEventListener('click', () => answer(true));
+    btnFalse.addEventListener('click', () => answer(false));
+
+    // ===== Countdown & Teststeuerung =====
+    function beginCountdown(){
+      if (startedCountdown) return;
+      startedCountdown = true;
+      let c = 5;
+      countdownEl.style.display = 'block';
+      countdownEl.textContent = c;
+      sentenceEl.textContent = '';
+      btnTrue.style.display = 'none';
+      btnFalse.style.display = 'none';
+      cdInt = setInterval(() => {
+        c -= 1;
+        countdownEl.textContent = c;
+        if (c <= 0){
+          clearInterval(cdInt); cdInt = null;
+          countdownEl.style.display = 'none';
+          startTest();
+        }
+      }, 1000);
+    }
+
+    function formatTime(sec){
+      const m = Math.floor(sec/60).toString().padStart(2,'0');
+      const s = (sec%60).toString().padStart(2,'0');
+      return `${m}:${s}`;
+    }
+
+    function startTest(){
+      mode = MODE_TEST;
+      running = true;
+      idx = 0; correct = 0; wrong = 0; attempted = 0; locked = false; timeLeft = totalTime;
+
+      // Sichtbarkeiten
+      startTestBtn.style.display = 'none';
+      btnTrue.style.display = 'inline';
+      btnFalse.style.display = 'inline';
+      timerDisplay.style.display = 'block';
+      stopBtn.style.display = 'inline-block';
+
+      timerDisplay.textContent = formatTime(timeLeft);
+      showSentence();
+      timer = setInterval(() => {
+        timeLeft -= 1;
+        timerDisplay.textContent = formatTime(timeLeft);
+        if (timeLeft <= 0){
+          clearInterval(timer); timer = null; running = false;
+          finish(`Zeit abgelaufen! Bearbeitet: ${attempted}, Richtig: ${correct}, Falsch: ${wrong}`);
+        }
+      }, 1000);
+    }
+
+    function finish(text){
+      if (timer) { clearInterval(timer); timer = null; }
+      if (cdInt) { clearInterval(cdInt); cdInt = null; }
+      running = false;
+      sentenceEl.textContent = text;
+      btnTrue.style.display = 'none';
+      btnFalse.style.display = 'none';
+      timerDisplay.style.display = 'none';
+      stopBtn.style.display = 'none';
+    }
+
+    // Stop bricht Test (falls aktiv) ab; im Intro ist er unsichtbar
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      if (mode === MODE_TEST){
+        finish(`Abgebrochen! Bearbeitet: ${attempted}, Richtig: ${correct}, Falsch: ${wrong}`);
+      }
+    });
+
+    // Start-Button nach Intro → Countdown → Test
+    startTestBtn.addEventListener('click', () => {
+      // erst Countdown, dann Test
+      startedCountdown = false;
+      beginCountdown();
+    });
+
+    // ===== Start in der Intro-Phase =====
+    function startIntro(){
+      mode = MODE_INTRO;
+      idx = 0; locked = false;
+      // Sichtbarkeiten
+      startTestBtn.style.display = 'none';
+      timerDisplay.style.display = 'none';
+      stopBtn.style.display = 'none';
+      countdownEl.style.display = 'none';
+      btnTrue.style.display = 'inline';
+      btnFalse.style.display = 'inline';
+      showSentence();
+    }
+
+    window.addEventListener('load', startIntro);
+  </script>
+</body>
+</html>
